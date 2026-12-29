@@ -44,7 +44,19 @@ test -s "$prefix/share/deetty/noctalia/labwc-rc.xml"
 test -s "$prefix/share/deetty/noctalia/labwc-autostart"
 test -s "$prefix/share/deetty/noctalia/mango.conf"
 test -s "$prefix/share/deetty/noctalia/noctalia-v5-widget.toml"
+test -s "$prefix/share/deetty/rediwm/deetty.toml"
 test -s "$prefix/share/licenses/deetty/LICENSE"
+
+rediwm_plan=$(
+  WAYLAND_DISPLAY=wayland-test \
+  XDG_CURRENT_DESKTOP=rediwm \
+  XDG_SESSION_DESKTOP=rediwm \
+  XDG_SESSION_TYPE=wayland \
+  "$prefix/bin/deetty" --host-plan
+)
+printf '%s\n' "$rediwm_plan" | grep -F 'backend=wayland shell=rediwm compositor=rediwm wayland=true x11=false desktop_notifications=true global_shortcuts=false app_shortcut_registration=false external_activation=true' >/dev/null
+printf '%s\n' "$rediwm_plan" | grep -F 'global_shortcut=false external_activation=true layer_shell=true' >/dev/null
+grep -F '"super+grave" = "spawn deetty --toggle"' "$prefix/share/deetty/rediwm/deetty.toml" >/dev/null
 
 if command -v desktop-file-validate >/dev/null 2>&1; then
   desktop-file-validate "$prefix/share/applications/org.dinx.Deetty.desktop"

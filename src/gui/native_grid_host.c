@@ -673,6 +673,7 @@ typedef struct DeettyGridContextTag {
     int tab_cycle_smart_filter;
     int tab_shortcut_close;
     int tab_shortcut_reopen;
+    guint tab_reopen_keycode;
     int pane_close_menu_opened;
     int pane_close_menu_survived;
     int pane_close_menu_popped_down;
@@ -9131,6 +9132,11 @@ static gboolean on_key_press(GtkWidget *widget, GdkEventKey *event, gpointer use
     DeettyGridKeyChordPlan chord_plan = {0};
     deetty_grid_key_chord_plan(
         event->keyval, event->state, &chord_plan);
+    if (chord_plan.reopen_tab != 0) {
+        if (root->tab_reopen_keycode == event->hardware_keycode)
+            return TRUE;
+        root->tab_reopen_keycode = event->hardware_keycode;
+    }
     switch (chord_plan.action) {
         case DEETTY_GRID_CHORD_COMMAND_PALETTE:
             open_command_palette(context);
@@ -9248,6 +9254,8 @@ static gboolean on_key_release(GtkWidget *widget, GdkEventKey *event,
     if (!grid_context_session_available(context) || context->exited)
         return FALSE;
     DeettyGridContext *root = root_grid_context(context);
+    if (root->tab_reopen_keycode == event->hardware_keycode)
+        root->tab_reopen_keycode = 0;
     DeettyGridKeyCommandPlan key_plan;
     deetty_grid_key_command_plan(
         FALSE, deetty_grid_is_alt_key(event->keyval), FALSE, event->keyval, 0, &key_plan);

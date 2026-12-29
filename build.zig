@@ -601,6 +601,7 @@ pub fn build(b: *std.Build) void {
     b.installFile("resources/noctalia/labwc-autostart", "share/deetty/noctalia/labwc-autostart");
     b.installFile("resources/noctalia/mango.conf", "share/deetty/noctalia/mango.conf");
     b.installFile("resources/noctalia/noctalia-v5-widget.toml", "share/deetty/noctalia/noctalia-v5-widget.toml");
+    b.installFile("resources/rediwm/deetty.toml", "share/deetty/rediwm/deetty.toml");
     b.installFile("LICENSE", "share/licenses/deetty/LICENSE");
     b.installFile(
         "THIRD_PARTY_NOTICES.md",

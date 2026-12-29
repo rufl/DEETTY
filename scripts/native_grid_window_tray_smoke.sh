@@ -47,7 +47,7 @@ items=$(gdbus call --session --dest org.kde.StatusNotifierWatcher \
     --object-path /StatusNotifierWatcher \
     --method org.freedesktop.DBus.Properties.Get \
     org.kde.StatusNotifierWatcher RegisteredStatusNotifierItems)
-printf '%s\n' "$icon" | grep -F 'com.deetty.DEETTY' >/dev/null
+printf '%s\n' "$icon" | grep -F 'org.dinx.Deetty' >/dev/null
 printf '%s\n' "$menu" | grep -F '/MenuBar' >/dev/null
 printf '%s\n' "$items" | grep -F "$service/StatusNotifierItem" >/dev/null
 
@@ -56,6 +56,19 @@ layout=$(gdbus call --session --dest "$service" --object-path /MenuBar \
 printf '%s\n' "$layout" | grep -F 'Hide DEETTY' >/dev/null
 printf '%s\n' "$layout" | grep -F 'Settings' >/dev/null
 printf '%s\n' "$layout" | grep -F 'Close DEETTY' >/dev/null
+
+gdbus call --session --dest "$service" --object-path /MenuBar \
+    --method com.canonical.dbusmenu.Event 1 clicked '<0>' 0 >/dev/null
+sleep 0.15
+hidden_layout=$(gdbus call --session --dest "$service" --object-path /MenuBar \
+    --method com.canonical.dbusmenu.GetLayout 0 1 '[]')
+printf '%s\n' "$hidden_layout" | grep -F 'Show DEETTY' >/dev/null
+gdbus call --session --dest "$service" --object-path /MenuBar \
+    --method com.canonical.dbusmenu.Event 1 clicked '<0>' 0 >/dev/null
+sleep 0.15
+visible_layout=$(gdbus call --session --dest "$service" --object-path /MenuBar \
+    --method com.canonical.dbusmenu.GetLayout 0 1 '[]')
+printf '%s\n' "$visible_layout" | grep -F 'Hide DEETTY' >/dev/null
 
 gdbus call --session --dest "$service" --object-path /StatusNotifierItem \
     --method org.kde.StatusNotifierItem.Activate 0 0 >/dev/null

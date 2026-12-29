@@ -104,7 +104,7 @@ pub fn writeBinding(writer: anytype, compositor: Backend.WaylandCompositor, shor
             try writer.writeAll(xkbKeyName(shortcut.key));
             try writer.writeAll(",spawn,deetty --toggle");
         },
-        .none, .other => return error.UnsupportedNoctaliaCompositor,
+        .none, .rediwm, .other => return error.UnsupportedNoctaliaCompositor,
     }
 }
 
@@ -126,7 +126,7 @@ pub fn writeAutostart(writer: anytype, compositor: Backend.WaylandCompositor) !v
         .sway, .scroll => try writer.writeAll("exec deetty --hidden"),
         .labwc => try writer.writeAll("deetty --hidden"),
         .mango => try writer.writeAll("exec-once=deetty --hidden"),
-        .none, .other => return error.UnsupportedNoctaliaCompositor,
+        .none, .rediwm, .other => return error.UnsupportedNoctaliaCompositor,
     }
 }
 

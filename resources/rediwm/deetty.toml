@@ -1,0 +1,9 @@
+# Merge these entries into ~/.config/rediwm/config.toml.
+# RediWM's default taskbar already has right:tray. It hosts Deetty's standard
+# StatusNotifierItem; do not start another watcher or install another tray.
+# These entries launch the hidden instance and toggle the existing one.
+[keybinds]
+"super+grave" = "spawn deetty --toggle"
+
+[[autostart]]
+cmd = "deetty --hidden"

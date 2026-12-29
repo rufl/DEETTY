@@ -637,6 +637,16 @@ pub const SessionEnvironment = struct {
         return false;
     }
 
+    pub fn isRediWM(self: SessionEnvironment) bool {
+        if (self.current_desktop) |desktop| {
+            if (containsIgnoreCase(desktop, "rediwm")) return true;
+        }
+        if (self.session_desktop) |desktop| {
+            return containsIgnoreCase(desktop, "rediwm");
+        }
+        return false;
+    }
+
     pub fn noctaliaDetection(self: SessionEnvironment) Noctalia.Detection {
         return Noctalia.detect(.{
             .wayland_display = self.wayland_display,
@@ -1241,6 +1251,7 @@ pub fn notificationReasonForStatus(status: Terminal.TerminalStatus) ?Notificatio
 
 pub fn backendForEnvironment(env: SessionEnvironment) Backend.Descriptor {
     if (env.wayland_display != null or stringEqlIgnoreCase(env.xdg_session_type, "wayland")) {
+        if (env.isRediWM()) return Backend.Descriptor.rediwmWayland();
         if (!env.isPlasma()) {
             const detection = env.noctaliaDetection();
             if (detection.supported()) return Backend.Descriptor.noctaliaFor(detection.compositor);
@@ -1447,7 +1458,8 @@ fn modeForSurface(surface: SurfaceIntent) ?Config.WindowMode {
 
 fn launchReadiness(backend: Backend.Descriptor) LaunchReadiness {
     if (!backend.capabilities.wayland and !backend.capabilities.x11) return .unavailable;
-    if (!backend.capabilities.global_shortcuts or !backend.capabilities.desktop_notifications) return .degraded;
+    if ((!backend.capabilities.global_shortcuts and backend.shell != .rediwm) or
+        !backend.capabilities.desktop_notifications) return .degraded;
     return .ready;
 }
 
@@ -1528,6 +1540,33 @@ test "environment falls back to X11 without Wayland" {
     try std.testing.expectEqual(Backend.BackendKind.x11, backend.kind);
     try std.testing.expect(!backend.capabilities.wayland);
     try std.testing.expect(backend.capabilities.x11);
+}
+
+test "environment chooses first-class RediWM backend" {
+    const backend = backendForEnvironment(.{
+        .wayland_display = "wayland-1",
+        .current_desktop = "rediwm",
+        .session_desktop = "rediwm",
+        .xdg_session_type = "wayland",
+    });
+    try std.testing.expectEqual(Backend.BackendKind.wayland, backend.kind);
+    try std.testing.expectEqual(Backend.DesktopShell.rediwm, backend.shell);
+    try std.testing.expectEqual(Backend.WaylandCompositor.rediwm, backend.compositor);
+    try std.testing.expect(backend.capabilities.wayland);
+    try std.testing.expect(!backend.capabilities.x11);
+    try std.testing.expect(!backend.capabilities.global_shortcuts);
+    try std.testing.expect(!backend.capabilities.app_shortcut_registration);
+    try std.testing.expect(backend.capabilities.external_activation);
+    try std.testing.expect(backend.capabilities.desktop_notifications);
+    try std.testing.expect(backend.capabilities.layer_shell);
+
+    const host = NativeHost.init(Config.Config.defaults(), backend, .default());
+    const plan = host.launchPlan();
+    try std.testing.expectEqual(LaunchReadiness.ready, plan.readiness);
+    try std.testing.expect(!plan.register_global_shortcut);
+    try std.testing.expect(plan.use_external_activation);
+    try std.testing.expect(plan.use_layer_shell);
+    try std.testing.expectEqual(PresentationProtocol.wayland_layer_shell, host.presentationPlan(.startup).protocol);
 }
 
 test "environment chooses first-class Noctalia backend on supported compositor" {

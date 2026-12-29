@@ -25,7 +25,7 @@ trap cleanup EXIT HUP INT TERM
 
 launcher=${DEETTY_AGENT_QUALIFICATION_LAUNCHER:-pi}
 case "$launcher" in
-    pi|omp|zipi) ;;
+    pi|pig|omp|zipi) ;;
     *) printf 'unsupported agent launcher: %s\n' "$launcher" >&2; exit 2 ;;
 esac
 command -v "$launcher" >/dev/null

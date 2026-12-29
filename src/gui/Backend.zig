@@ -11,6 +11,7 @@ pub const BackendKind = enum {
 pub const DesktopShell = enum {
     plasma,
     noctalia,
+    rediwm,
     other,
 };
 
@@ -22,12 +23,13 @@ pub const WaylandCompositor = enum {
     scroll,
     labwc,
     mango,
+    rediwm,
     other,
 
     pub fn isNoctaliaSupported(self: WaylandCompositor) bool {
         return switch (self) {
             .niri, .hyprland, .sway, .scroll, .labwc, .mango => true,
-            .none, .other => false,
+            .none, .rediwm, .other => false,
         };
     }
 };
@@ -101,6 +103,12 @@ pub const Descriptor = struct {
         descriptor.shell = .other;
         descriptor.capabilities.global_shortcuts = false;
         descriptor.capabilities.layer_shell = true;
+        return descriptor;
+    }
+
+    pub fn rediwmWayland() Descriptor {
+        var descriptor = genericWayland(.rediwm);
+        descriptor.shell = .rediwm;
         return descriptor;
     }
 };

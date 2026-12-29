@@ -4675,7 +4675,7 @@ fn syncNoctaliaShortcutBinding(bridge: *NativeGridBridge) !bool {
         .scroll => &.{"scroll/deetty.conf"},
         .labwc => &.{"labwc/deetty-rc.xml"},
         .mango => &.{"mango/deetty.conf"},
-        .none, .other => return false,
+        .none, .rediwm, .other => return false,
     };
     for (candidates) |relative_path| {
         const path = try std.fs.path.join(

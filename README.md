@@ -1,7 +1,7 @@
 # DEETTY
 
 DEETTY is a native terminal workspace focused first on Linux desktops: KDE
-Plasma, Noctalia-compatible Wayland compositors, Wayland, and X11. An
+Plasma, RediWM, Noctalia-compatible Wayland compositors, Wayland, and X11. An
 experimental native Windows host now provides a first Win32/ConPTY terminal
 tranche using the same Zig VT core. DEETTY is built for the workflow that
 usually turns into many heavy VS Code/MrCode/Electron windows: agent sessions,
@@ -35,6 +35,9 @@ Supported first:
 
 - Linux desktop
 - KDE Plasma Wayland/X11
+- RediWM Wayland (including layer-shell dropdowns and the native StatusNotifier
+  tray item; RediWM's default `right:tray` displays it. The installed
+  `share/deetty/rediwm/deetty.toml` snippet configures toggle and hidden startup)
 - Noctalia-compatible Wayland sessions
 - native terminal workspace use
 - standalone NoctEd quick editing
