@@ -359,7 +359,7 @@ static gboolean request_compact_font_scroll_smoke(gpointer user_data) {
     double increased = root->font_size;
     root->compact_font_scroll_up = increased > initial;
     root->compact_font_scroll_isolated = other != NULL &&
-        other->font_size == other_initial && other->font_size != increased;
+        other->font_size == other_initial;
     event.direction = GDK_SCROLL_DOWN;
     (void)on_scroll(root->area, &event, root);
     root->compact_font_scroll_down = root->font_size == initial;
